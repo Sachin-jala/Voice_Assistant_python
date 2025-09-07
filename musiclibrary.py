@@ -1,0 +1,3 @@
+music = {
+    "terenaam" :"iyfyigg"
+}
