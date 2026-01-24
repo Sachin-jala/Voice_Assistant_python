@@ -1,56 +1,29 @@
+from speech import speak, listen
+from wakeword import wait_for
+from commands import handle
+from brain import think
+from config import ASSISTANT_NAME
 import speech_recognition as sr
-import webbrowser
-import pyttsx3
-import musiclibrary
 
-# Initialize recognizer and speech engine
-recognizer = sr.Recognizer()
-engine = pyttsx3.init()
+speak("parth online")
 
-def speak(text):
-    engine.say(text)
-    engine.runAndWait()
+while True:
+    try:
+        print("Waiting...")
+        if wait_for(ASSISTANT_NAME):
+            speak("Yes sir")
 
-def processCommand(c):
-    c = c.lower()
+            command = listen(timeout=8, phrase_time_limit=10)
+            print("Command:", command)
 
-    if "open google" in c:
-        webbrowser.open("https://google.com")
-    elif "open facebook" in c:
-        webbrowser.open("https://facebook.com")
-    elif "open youtube" in c:
-        webbrowser.open("https://youtube.com")
-    elif "open instagram" in c:
-        webbrowser.open("https://instagram.com")
-    elif c.startswith("play"):
-        song = " ".join(c.split(" ")[1:])
-        if song in musiclibrary.music:
-            link = musiclibrary.music[song]
-            webbrowser.open(link)
-        else:
-            speak("Sorry, I can't find that song.")
-    else:
-        # TODO: integrate OpenAI here
-        speak("I’m still learning to handle that command.")
+            if not handle(command):
+                reply = think(command)
+                speak(reply)
 
-if __name__ == "__main__":
-    speak("Initializing parth...")
-
-    while True:
-        try:
-            print("Listening for wake word...")
-            with sr.Microphone() as source:
-                audio = recognizer.listen(source, timeout=5, phrase_time_limit=2)
-                command = recognizer.recognize_google(audio)
-
-            if "parth" in command.lower():
-                speak("Yes sir")
-                print("Parth Active...")
-                with sr.Microphone() as source:
-                    audio = recognizer.listen(source, timeout=5)
-                    command = recognizer.recognize_google(audio)
-                    print("Command:", command)
-                    processCommand(command)
-
-        except Exception as e:
-            print("Error:", e)
+    except sr.UnknownValueError:
+        continue
+    except sr.WaitTimeoutError:
+        continue
+    except KeyboardInterrupt:
+        speak("Goodbye")
+        break

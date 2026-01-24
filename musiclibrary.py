@@ -1,3 +1,0 @@
-music = {
-    "terenaam" :"iyfyigg"
-}

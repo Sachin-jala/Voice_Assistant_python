@@ -1,0 +1,7 @@
+speechrecognition
+pyaudio
+pyttsx3
+openai
+opencv-python
+face-recognition
+pyautogui
